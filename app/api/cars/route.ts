@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
 import { prisma } from "@/lib/prisma";
-import { authOptions } from "@/app/api/auth/[...nextauth]/route";
+import { authOptions } from "@/lib/auth";
 
 export async function GET(req: Request) {
     try {
@@ -9,7 +9,7 @@ export async function GET(req: Request) {
         const category = searchParams.get("category");
 
         const cars = await prisma.car.findMany({
-            where: category ? { category: { equals: category, mode: "insensitive" } } : {},
+            where: category ? { category: { equals: category } } : {},
             orderBy: { createdAt: "desc" },
         });
 

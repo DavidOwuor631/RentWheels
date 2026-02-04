@@ -1,11 +1,4 @@
-import {
-    Table,
-    TableBody,
-    TableCell,
-    TableHead,
-    TableHeader,
-    TableRow,
-} from "@/components/ui/table" // Note: Assuming standard shadcn table structure. I'll need to create this or mock simple table.
+
 
 // Since I didn't create ui/table, I will make a simple one here.
 

@@ -3,7 +3,7 @@ generator client {
 }
 
 datasource db {
-  provider = "postgresql"
+  provider = "mysql"
   url      = env("DATABASE_URL")
 }
 
@@ -39,7 +39,29 @@ model Car {
   pricePerDay   Float
   category      String
   availability  Boolean  @default(true)
-  images        String[] // Array of image URLs
+  transmission  String   @default("Automatic")
+  fuelType      String   @default("Petrol")
+  seats         Int      @default(5)
+  images        Json     @default("[]") // Array of image URLs (stored as JSON in MySQL)
+
+  // Detailed Specifications
+  condition     String   @default("Used") // New/Used
+  bodyType      String   @default("Sedan") // SUV, Truck, Coupe, etc.
+  stockNumber   String?  // Inventory tracking
+  vin           String?  // Vehicle Identification Number
+  exteriorColor String   @default("White")
+  interiorColor String   @default("Black")
+  drivetrain    String   @default("FWD") // FWD, RWD, AWD, 4WD
+  horsepower    Int      @default(150)
+  torque        Int      @default(150) // lb-ft
+  fuelCapacity  Float    @default(50.0) // Liters
+  fuelEconomy   String   @default("10 km/l")
+  engine        String   @default("2.0L I4")
+  gvwr          String?  // Gross Vehicle Weight Rating
+  wheelbase     String?  // e.g. "106.3 in"
+  dimensions    String?  // L x W x H
+  tires         String?  // e.g. "225/50R17"
+
   createdAt     DateTime @default(now())
   updatedAt     DateTime @updatedAt
   rentals       Rental[]
@@ -53,11 +75,14 @@ model Rental {
   startDate DateTime
   endDate   DateTime
   totalCost Float
-  status    RentalStatus @default(PENDING)
-  createdAt DateTime     @default(now())
-  updatedAt DateTime     @updatedAt
-  user      User         @relation(fields: [userId], references: [id])
-  car       Car          @relation(fields: [carId], references: [id])
+  status             RentalStatus @default(PENDING)
+  paymentReference   String?      // From M-Pesa (e.g. QWE12345)
+  paymentPhoneNumber String?
+  checkoutRequestId  String?      // To match M-Pesa Callback
+  createdAt          DateTime     @default(now())
+  updatedAt          DateTime     @updatedAt
+  user               User         @relation(fields: [userId], references: [id])
+  car                Car          @relation(fields: [carId], references: [id])
 }
 
 model Review {

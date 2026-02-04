@@ -6,6 +6,10 @@ import { cn } from "@/lib/utils";
 
 export function Navbar() {
     const pathname = usePathname();
+
+    if (pathname?.startsWith("/dashboard")) {
+        return null;
+    }
     // Mock auth state for now
     const session = null;
 

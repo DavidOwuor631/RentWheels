@@ -46,6 +46,43 @@ export default function Home() {
           </div>
         </div>
       </section>
+
+      {/* Services Section - Learning Example: Mapping Data */}
+      <section className="py-20 bg-secondary/30">
+        <div className="container mx-auto px-4">
+          <h2 className="text-3xl font-bold text-center mb-12">Our Premium Services</h2>
+
+          <div className="grid md:grid-cols-3 gap-8">
+            {/* 
+              This demonstrates MAPPING: We take an array of data and turn it into UI cards.
+              Try adding a 4th item to this list to see it automatically appear!
+            */}
+            {[
+              {
+                title: "Chauffeur Service",
+                description: "Professional drivers for when you want to relax and enjoy the view.",
+                icon: "👔"
+              },
+              {
+                title: "Wedding Events",
+                description: "Make your special day perfect with our luxury white fleet.",
+                icon: "💍"
+              },
+              {
+                title: "Airport Transfer",
+                description: "VIP pickup and drop-off to ensure you never miss a flight.",
+                icon: "✈️"
+              }
+            ].map((service, index) => (
+              <div key={index} className="bg-background p-8 rounded-xl shadow-sm border border-border hover:shadow-md transition-shadow">
+                <div className="text-4xl mb-4">{service.icon}</div>
+                <h3 className="text-xl font-bold mb-3">{service.title}</h3>
+                <p className="text-muted-foreground">{service.description}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
     </div>
   );
 }
