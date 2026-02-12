@@ -5,7 +5,7 @@ import { prisma } from "@/lib/prisma";
 export async function POST(req: Request) {
     try {
         const body = await req.json();
-        const { email, password, name } = body;
+        const { email, password, name, companyName } = body; // companyName optional
 
         if (!email || !password || !name) {
             return NextResponse.json(
@@ -27,14 +27,31 @@ export async function POST(req: Request) {
 
         const hashedPassword = await hash(password, 10);
 
-        const matchAdmin = name.includes("Admin") // Simple heuristic for admin creation for demo
+        let role = "USER";
+        let companyId = null;
+
+        // If companyName is provided, create company and make user admin
+        if (companyName) {
+            // Check if company exists? For now assume new company
+            const company = await prisma.company.create({
+                data: {
+                    name: companyName,
+                    address: "Nairobi, Kenya" // Default for now
+                }
+            });
+            companyId = company.id;
+            role = "COMPANY_ADMIN";
+        } else if (name.includes("Admin")) {
+            role = "ADMIN";
+        }
 
         const user = await prisma.user.create({
             data: {
                 email,
                 name,
                 password: hashedPassword,
-                role: matchAdmin ? "ADMIN" : "USER" // In production, this should be safer
+                role: role as any,
+                companyId
             },
         });
 

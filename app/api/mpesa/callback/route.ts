@@ -30,6 +30,8 @@ export async function POST(req: Request) {
                         where: { id: rental.id },
                         data: {
                             status: "APPROVED",
+                            // @ts-ignore
+                            paymentStatus: "COMPLETED",
                             paymentReference: receiptItem.Value.toString()
                         }
                     });

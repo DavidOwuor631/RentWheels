@@ -32,6 +32,8 @@ export async function POST(req: Request) {
                 endDate: new Date(endDate),
                 totalCost: amount,
                 status: "PENDING",
+                // @ts-ignore
+                paymentStatus: "PENDING",
                 paymentPhoneNumber: phoneNumber
             }
         });

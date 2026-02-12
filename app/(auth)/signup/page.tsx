@@ -11,6 +11,8 @@ export default function SignupPage() {
     const [error, setError] = useState<string | null>(null);
     const [loading, setLoading] = useState(false);
 
+    const [isCompany, setIsCompany] = useState(false);
+
     async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
         e.preventDefault();
         setLoading(true);
@@ -20,12 +22,13 @@ export default function SignupPage() {
         const name = formData.get("name") as string;
         const email = formData.get("email") as string;
         const password = formData.get("password") as string;
+        const companyName = formData.get("companyName") as string;
 
         try {
             const res = await fetch("/api/auth/signup", {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ name, email, password }),
+                body: JSON.stringify({ name, email, password, companyName: isCompany ? companyName : undefined }),
             });
 
             if (!res.ok) {
@@ -53,12 +56,34 @@ export default function SignupPage() {
                     <div className="space-y-2">
                         <Input name="name" type="text" placeholder="Full Name" required />
                     </div>
+                    {isCompany && (
+                        <div className="space-y-2 animate-in fade-in slide-in-from-top-2">
+                            <Input name="companyName" type="text" placeholder="Company Name" required />
+                        </div>
+                    )}
                     <div className="space-y-2">
                         <Input name="email" type="email" placeholder="Email" required />
                     </div>
                     <div className="space-y-2">
                         <Input name="password" type="password" placeholder="Password" required />
                     </div>
+
+                    <div className="flex items-center space-x-2">
+                        <input
+                            type="checkbox"
+                            id="company"
+                            checked={isCompany}
+                            onChange={(e) => setIsCompany(e.target.checked)}
+                            className="h-4 w-4 rounded border-gray-300 text-primary focus:ring-primary"
+                        />
+                        <label
+                            htmlFor="company"
+                            className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
+                        >
+                            Register as a Company
+                        </label>
+                    </div>
+
                     {error && <p className="text-sm text-red-500 font-medium">{error}</p>}
                     <Button type="submit" className="w-full" disabled={loading}>
                         {loading ? "Creating account..." : "Sign Up"}

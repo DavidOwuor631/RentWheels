@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useRouter } from "next/navigation";
 import { Loader2 } from "lucide-react";
+import { toast } from "sonner";
 
 interface CheckoutFormProps {
     car: any;
@@ -67,11 +68,11 @@ export function CheckoutForm({ car, user }: CheckoutFormProps) {
 
             // In a real app, we'd poll for status or wait for callback.
             // Here we'll simulate success or redirect to dashboard to wait.
-            alert("M-Pesa STK Push sent! Check your phone.");
+            toast.success("M-Pesa STK Push sent! Check your phone.");
             router.push("/dashboard");
 
         } catch (error: any) {
-            alert(error.message);
+            toast.error(error.message || "Payment failed");
         } finally {
             setLoading(false);
         }

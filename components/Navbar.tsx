@@ -2,16 +2,18 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useSession } from "next-auth/react";
 import { cn } from "@/lib/utils";
 
 export function Navbar() {
     const pathname = usePathname();
+    const { data: session } = useSession();
 
-    if (pathname?.startsWith("/dashboard")) {
+    if (pathname?.startsWith("/dashboard") && !pathname.startsWith("/company") && !pathname.startsWith("/admin")) {
+        // Hide standard navbar on user dashboard? Actually usually we keep it or have a sidebar. 
+        // original code hid it on /dashboard, let's respect that but ensure company/admin have nav or sidebar
         return null;
     }
-    // Mock auth state for now
-    const session = null;
 
     const navLinks = [
         { href: "/", label: "Home" },
@@ -38,21 +40,67 @@ export function Navbar() {
                             {link.label}
                         </Link>
                     ))}
+
+                    {session?.user && (session.user as any).role === 'COMPANY_ADMIN' && (
+                        <Link
+                            href="/company/dashboard"
+                            className={cn(
+                                "text-sm font-medium transition-colors hover:text-primary",
+                                pathname?.startsWith("/company") ? "text-primary" : "text-muted-foreground"
+                            )}
+                        >
+                            Company Dashboard
+                        </Link>
+                    )}
+
+                    {session?.user && (session.user as any).role === 'ADMIN' && (
+                        <Link
+                            href="/admin/analytics"
+                            className={cn(
+                                "text-sm font-medium transition-colors hover:text-primary",
+                                pathname?.startsWith("/admin") ? "text-primary" : "text-muted-foreground"
+                            )}
+                        >
+                            Admin Portal
+                        </Link>
+                    )}
                 </div>
 
                 <div className="flex items-center gap-4">
-                    <Link
-                        href="/login"
-                        className="text-sm font-medium text-muted-foreground hover:text-primary transition-colors"
-                    >
-                        Log in
-                    </Link>
-                    <Link
-                        href="/signup"
-                        className="bg-primary text-primary-foreground px-4 py-2 rounded-md text-sm font-medium hover:opacity-90 transition-opacity"
-                    >
-                        Sign up
-                    </Link>
+                    {session ? (
+                        <div className="flex items-center gap-4">
+                            <span className="text-sm text-muted-foreground hidden md:inline-block">
+                                {session.user?.name}
+                            </span>
+                            <Link
+                                href="/api/auth/signout"
+                                className="text-sm font-medium text-red-500 hover:text-red-600"
+                            >
+                                Sign Out
+                            </Link>
+                            <Link
+                                href="/dashboard"
+                                className="bg-primary text-primary-foreground px-4 py-2 rounded-md text-sm font-medium hover:opacity-90"
+                            >
+                                My Rentals
+                            </Link>
+                        </div>
+                    ) : (
+                        <>
+                            <Link
+                                href="/login"
+                                className="text-sm font-medium text-muted-foreground hover:text-primary transition-colors"
+                            >
+                                Log in
+                            </Link>
+                            <Link
+                                href="/signup"
+                                className="bg-primary text-primary-foreground px-4 py-2 rounded-md text-sm font-medium hover:opacity-90 transition-opacity"
+                            >
+                                Sign up
+                            </Link>
+                        </>
+                    )}
                 </div>
             </div>
         </nav>

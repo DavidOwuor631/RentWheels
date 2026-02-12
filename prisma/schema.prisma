@@ -10,6 +10,7 @@ datasource db {
 enum Role {
   USER
   ADMIN
+  COMPANY_ADMIN
 }
 
 enum RentalStatus {
@@ -19,12 +20,25 @@ enum RentalStatus {
   CANCELLED
 }
 
+model Company {
+  id        String   @id @default(uuid())
+  name      String
+  address   String?
+  contactEmail String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  users     User[]
+  cars      Car[]
+}
+
 model User {
   id        String   @id @default(uuid())
   name      String
   email     String   @unique
   password  String
   role      Role     @default(USER)
+  companyId String?
+  company   Company? @relation(fields: [companyId], references: [id])
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
   rentals   Rental[]
@@ -43,6 +57,9 @@ model Car {
   fuelType      String   @default("Petrol")
   seats         Int      @default(5)
   images        Json     @default("[]") // Array of image URLs (stored as JSON in MySQL)
+  
+  companyId     String?
+  company       Company? @relation(fields: [companyId], references: [id])
 
   // Detailed Specifications
   condition     String   @default("Used") // New/Used
@@ -62,6 +79,11 @@ model Car {
   dimensions    String?  // L x W x H
   tires         String?  // e.g. "225/50R17"
 
+  // Location Data for Maps
+  latitude      Float?
+  longitude     Float?
+  address       String?  @default("Nairobi, Kenya")
+
   createdAt     DateTime @default(now())
   updatedAt     DateTime @updatedAt
   rentals       Rental[]
@@ -76,6 +98,7 @@ model Rental {
   endDate   DateTime
   totalCost Float
   status             RentalStatus @default(PENDING)
+  paymentStatus      PaymentStatus @default(PENDING) // New field for payment tracking
   paymentReference   String?      // From M-Pesa (e.g. QWE12345)
   paymentPhoneNumber String?
   checkoutRequestId  String?      // To match M-Pesa Callback
@@ -83,6 +106,13 @@ model Rental {
   updatedAt          DateTime     @updatedAt
   user               User         @relation(fields: [userId], references: [id])
   car                Car          @relation(fields: [carId], references: [id])
+}
+
+enum PaymentStatus {
+  PENDING
+  COMPLETED
+  FAILED
+  REFUNDED
 }
 
 model Review {

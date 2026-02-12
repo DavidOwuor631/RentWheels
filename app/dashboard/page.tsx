@@ -4,12 +4,18 @@ import { prisma } from "@/lib/prisma";
 import { redirect } from "next/navigation";
 import { CarCard } from "@/components/cars/CarCard";
 import { TestPaymentButton } from "./TestPaymentButton";
+import RecommendedCars from "@/components/dashboard/RecommendedCars";
 
 export default async function DashboardPage() {
     const session = await getServerSession(authOptions);
 
     if (!session) {
         redirect("/login");
+    }
+
+    // Redirect Company Admin to their dashboard
+    if ((session.user as any).role === "COMPANY_ADMIN") {
+        redirect("/company/dashboard");
     }
 
     const rentals = await prisma.rental.findMany({
@@ -98,6 +104,9 @@ export default async function DashboardPage() {
                     </div>
                 )}
             </div>
+
+            {/* AI Recommendations */}
+            <RecommendedCars userId={(session.user as any).id} />
         </div>
     );
 }

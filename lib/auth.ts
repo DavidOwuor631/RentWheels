@@ -50,6 +50,7 @@ export const authOptions: NextAuthOptions = {
                     email: user.email,
                     name: user.name,
                     role: user.role,
+                    companyId: (user as any).companyId,
                 };
             },
         }),
@@ -60,8 +61,9 @@ export const authOptions: NextAuthOptions = {
                 ...session,
                 user: {
                     ...session.user,
-                    id: token.id,
-                    role: token.role,
+                    id: token.id as string,
+                    role: token.role as string,
+                    companyId: token.companyId as string | null,
                 },
             };
         },
@@ -69,6 +71,7 @@ export const authOptions: NextAuthOptions = {
             if (user) {
                 token.id = user.id;
                 token.role = (user as any).role;
+                token.companyId = (user as any).companyId;
             }
             return token;
         },

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { signIn } from "next-auth/react";
+import { signIn, getSession } from "next-auth/react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
@@ -31,8 +31,17 @@ export default function LoginPage() {
             if (res?.error) {
                 setError("Invalid email or password");
             } else {
-                router.push("/dashboard");
-                router.refresh(); // Refresh to update session
+                router.refresh(); // Update server components
+                const session = await getSession();
+                const role = (session?.user as any)?.role;
+
+                if (role === "COMPANY_ADMIN") {
+                    router.push("/company/dashboard");
+                } else if (role === "ADMIN") {
+                    router.push("/admin/analytics"); // Or dashboard
+                } else {
+                    router.push("/dashboard");
+                }
             }
         } catch (err) {
             setError("Something went wrong");

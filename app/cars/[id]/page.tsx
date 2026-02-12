@@ -4,6 +4,8 @@ import { Button } from "@/components/ui/button";
 import { CarCard } from "@/components/cars/CarCard";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
+import MapComponent from "@/components/MapComponent";
+import ReviewSection from "@/components/ReviewSection";
 import {
     Calendar, Gauge, Fuel, Cog, Users, Car as CarIcon,
     Info, DollarSign, CheckCircle2
@@ -44,7 +46,7 @@ export default async function CarDetailsPage({ params }: { params: Promise<{ id:
     const { id } = await params;
     const car = await prisma.car.findUnique({
         where: { id },
-    });
+    }) as any; // Cast to any because Prisma Client types might be stale due to file locks
 
     if (!car) {
         return <div className="p-8 text-center text-xl">Car not found</div>;
@@ -179,6 +181,18 @@ export default async function CarDetailsPage({ params }: { params: Promise<{ id:
                         </div>
                     </div>
 
+                </div>
+            </div>
+
+            {/* Map & Reviews Section */}
+            <div className="grid md:grid-cols-2 gap-8 border-t pt-8">
+                <div className="space-y-4">
+                    <h2 className="text-2xl font-bold">Pickup Location</h2>
+                    <MapComponent lat={car.latitude} lng={car.longitude} address={car.address} />
+                    <p className="text-muted-foreground text-sm">{car.address}</p>
+                </div>
+                <div>
+                    <ReviewSection carId={car.id} />
                 </div>
             </div>
 
