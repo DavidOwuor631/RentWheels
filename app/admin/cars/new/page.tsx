@@ -7,10 +7,12 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import Link from "next/link";
 import { ChevronLeft, Loader2 } from "lucide-react";
+import { ImageUploader } from "@/components/admin/ImageUploader";
 
 export default function AddCarPage() {
     const router = useRouter();
     const [loading, setLoading] = useState(false);
+    const [images, setImages] = useState<string[]>([]);
 
     async function handleSubmit(formData: FormData) {
         setLoading(true);
@@ -105,11 +107,8 @@ export default function AddCarPage() {
                 {/* Images */}
                 <div className="space-y-4">
                     <h3 className="text-lg font-semibold border-b pb-2">Images</h3>
-                    <div className="space-y-2">
-                        <label className="text-sm font-medium">Image URLs (Comma separated)</label>
-                        <Input name="images" placeholder="https://example.com/car1.jpg, https://example.com/car2.jpg" />
-                        <p className="text-xs text-muted-foreground">Paste direct image links here. Separate multiple links with commas.</p>
-                    </div>
+                    <ImageUploader images={images} onChange={setImages} />
+                    <input type="hidden" name="images" value={images.join(",")} />
                 </div>
 
                 <div className="pt-4 flex justify-end gap-4">

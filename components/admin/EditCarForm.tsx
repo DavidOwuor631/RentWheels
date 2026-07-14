@@ -7,6 +7,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import Link from "next/link";
 import { Loader2 } from "lucide-react";
+import { ImageUploader } from "@/components/admin/ImageUploader";
 
 interface EditCarFormProps {
     car: any;
@@ -15,6 +16,9 @@ interface EditCarFormProps {
 export function EditCarForm({ car }: EditCarFormProps) {
     const router = useRouter();
     const [loading, setLoading] = useState(false);
+    const [images, setImages] = useState<string[]>(
+        Array.isArray(car.images) ? (car.images as string[]) : []
+    );
 
     async function handleSubmit(formData: FormData) {
         setLoading(true);
@@ -29,9 +33,6 @@ export function EditCarForm({ car }: EditCarFormProps) {
             setLoading(false);
         }
     }
-
-    // Prepare default images string
-    const defaultImages = Array.isArray(car.images) ? (car.images as string[]).join(", ") : "";
 
     return (
         <form action={handleSubmit} className="bg-card border rounded-xl p-8 shadow-sm space-y-8">
@@ -104,11 +105,8 @@ export function EditCarForm({ car }: EditCarFormProps) {
             {/* Images */}
             <div className="space-y-4">
                 <h3 className="text-lg font-semibold border-b pb-2">Images</h3>
-                <div className="space-y-2">
-                    <label className="text-sm font-medium">Image URLs (Comma separated)</label>
-                    <Input name="images" defaultValue={defaultImages} />
-                    <p className="text-xs text-muted-foreground">Paste direct image links here. Separate multiple links with commas.</p>
-                </div>
+                <ImageUploader images={images} onChange={setImages} />
+                <input type="hidden" name="images" value={images.join(",")} />
             </div>
 
             <div className="pt-4 flex justify-end gap-4">
