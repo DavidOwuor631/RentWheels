@@ -13,7 +13,13 @@ export async function GET(req: Request) {
             orderBy: { createdAt: "desc" },
         });
 
-        return NextResponse.json(cars);
+        const formattedCars = cars.map((car: any) => ({
+            ...car,
+            images: typeof car.images === "string" ? JSON.parse(car.images || "[]") : car.images,
+            colorOptions: typeof car.colorOptions === "string" ? JSON.parse(car.colorOptions || "[]") : car.colorOptions,
+        }));
+
+        return NextResponse.json(formattedCars);
     } catch (error) {
         return NextResponse.json({ error: "Failed to fetch cars" }, { status: 500 });
     }

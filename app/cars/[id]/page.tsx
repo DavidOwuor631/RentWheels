@@ -1,14 +1,16 @@
 import { prisma } from "@/lib/prisma";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
-import { CarCard } from "@/components/cars/CarCard";
+import { CarCard3D } from "@/components/3d/CarCard3D";
+import { ThreeDCarViewer } from "@/components/3d/ThreeDCarViewer";
+import { EngineSoundPlayer } from "@/components/3d/EngineSoundPlayer";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
 import MapComponent from "@/components/MapComponent";
 import ReviewSection from "@/components/ReviewSection";
 import {
     Calendar, Gauge, Fuel, Cog, Users, Car as CarIcon,
-    Info, DollarSign, CheckCircle2
+    Info, DollarSign, CheckCircle2, Box, Sparkles
 } from "lucide-react";
 
 // Logic-based AI: Recommend cars of same category or similar price
@@ -32,12 +34,12 @@ async function getRecommendations(currentCar: any) {
 function SpecItem({ label, value, icon: Icon }: { label: string, value: string | number | null | undefined, icon?: any }) {
     if (!value) return null;
     return (
-        <div className="flex items-center justify-between py-2 border-b border-border/50 last:border-0">
-            <span className="text-muted-foreground flex items-center gap-2">
-                {Icon && <Icon className="w-4 h-4" />}
+        <div className="flex items-center justify-between py-2 border-b border-slate-800/60 last:border-0">
+            <span className="text-slate-400 flex items-center gap-2">
+                {Icon && <Icon className="w-4 h-4 text-cyan-400" />}
                 {label}
             </span>
-            <span className="font-medium text-right">{value}</span>
+            <span className="font-semibold text-slate-100 text-right">{value}</span>
         </div>
     );
 }
@@ -46,41 +48,59 @@ export default async function CarDetailsPage({ params }: { params: Promise<{ id:
     const { id } = await params;
     const car = await prisma.car.findUnique({
         where: { id },
-    }) as any; // Cast to any because Prisma Client types might be stale due to file locks
+    }) as any;
 
     if (!car) {
-        return <div className="p-8 text-center text-xl">Car not found</div>;
+        return <div className="p-8 text-center text-xl text-slate-400">Car not found</div>;
     }
 
+    const images = typeof car.images === "string" ? JSON.parse(car.images || "[]") : (Array.isArray(car.images) ? car.images : []);
+    const colorOptions = typeof car.colorOptions === "string" ? JSON.parse(car.colorOptions || "[]") : (Array.isArray(car.colorOptions) ? car.colorOptions : ["#111827", "#dc2626", "#2563eb", "#059669", "#d97706", "#f8fafc"]);
     const recommendations = await getRecommendations(car);
-    const images = (Array.isArray(car.images) ? car.images : []) as string[];
 
     return (
         <div className="container mx-auto px-4 py-8 space-y-12">
 
-            {/* Top Section: Gallery & Primary Info */}
+            {/* Interactive WebGL 3D Showroom Hero */}
+            <div className="space-y-4">
+                <ThreeDCarViewer
+                    carName={`${car.make} ${car.model}`}
+                    make={car.make}
+                    model={car.model}
+                    initialColor={colorOptions[0]}
+                    colorOptions={colorOptions}
+                    horsepower={car.horsepower}
+                    torque={car.torque}
+                    engine={car.engine}
+                />
+            </div>
+
+            {/* Middle Grid: Engine Audio & Primary Booking Info */}
             <div className="grid lg:grid-cols-3 gap-8">
 
-                {/* Image Gallery (Left - 2cols wide) */}
-                <div className="lg:col-span-2 space-y-4">
-                    <div className="aspect-video bg-muted rounded-xl overflow-hidden shadow-sm relative group">
-                        {images[0] ? (
-                            <img src={images[0]} alt={`${car.make} ${car.model}`} className="w-full h-full object-cover" />
-                        ) : (
-                            <div className="flex items-center justify-center h-full text-muted-foreground">No Image</div>
-                        )}
-                        <div className="absolute inset-0 bg-black/0 group-hover:bg-black/5 transition-colors" />
-                    </div>
-                    {/* Thumbnails grid if multiple images */}
-                    {images.length > 1 && (
-                        <div className="grid grid-cols-4 gap-4">
+                {/* Left 2 Cols: Engine Sound Generator & Photo Gallery */}
+                <div className="lg:col-span-2 space-y-6">
+
+                    {/* Acoustic Sound Synthesizer */}
+                    <EngineSoundPlayer
+                        carName={`${car.make} ${car.model}`}
+                        engineType={car.engine}
+                        horsepower={car.horsepower}
+                    />
+
+                    {/* High Res Photos Grid */}
+                    <div className="space-y-3">
+                        <h3 className="text-lg font-bold text-slate-200 flex items-center gap-2">
+                            <Box className="w-4 h-4 text-cyan-400" /> High-Resolution Photo Gallery
+                        </h3>
+                        <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
                             {images.map((img, i) => (
-                                <div key={i} className={`aspect-video bg-muted rounded-lg overflow-hidden cursor-pointer ${i === 0 ? 'ring-2 ring-primary' : 'opacity-70 hover:opacity-100'}`}>
-                                    <img src={img} alt="View" className="w-full h-full object-cover" />
+                                <div key={i} className="aspect-video bg-slate-900 rounded-xl overflow-hidden border border-slate-800 hover:border-cyan-500 transition-colors group">
+                                    <img src={img} alt="Gallery view" className="w-full h-full object-cover group-hover:scale-105 transition-transform" />
                                 </div>
                             ))}
                         </div>
-                    )}
+                    </div>
                 </div>
 
                 {/* Booking & Highlights (Right - 1col wide) */}
@@ -201,7 +221,7 @@ export default async function CarDetailsPage({ params }: { params: Promise<{ id:
                 <h2 className="text-2xl font-bold">Similar Vehicles</h2>
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                     {recommendations.map(rec => (
-                        <CarCard key={rec.id} car={rec} />
+                        <CarCard3D key={rec.id} car={rec} />
                     ))}
                     {recommendations.length === 0 && <p className="text-muted-foreground">No similar cars found.</p>}
                 </div>

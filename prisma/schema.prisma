@@ -3,32 +3,19 @@ generator client {
 }
 
 datasource db {
-  provider = "mysql"
+  provider = "sqlite"
   url      = env("DATABASE_URL")
 }
 
-enum Role {
-  USER
-  ADMIN
-  COMPANY_ADMIN
-}
-
-enum RentalStatus {
-  PENDING
-  APPROVED
-  COMPLETED
-  CANCELLED
-}
-
 model Company {
-  id        String   @id @default(uuid())
-  name      String
-  address   String?
+  id           String   @id @default(uuid())
+  name         String
+  address      String?
   contactEmail String?
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-  users     User[]
-  cars      Car[]
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+  users        User[]
+  cars         Car[]
 }
 
 model User {
@@ -36,7 +23,7 @@ model User {
   name      String
   email     String   @unique
   password  String
-  role      Role     @default(USER)
+  role      String   @default("USER")
   companyId String?
   company   Company? @relation(fields: [companyId], references: [id])
   createdAt DateTime @default(now())
@@ -46,73 +33,71 @@ model User {
 }
 
 model Car {
-  id            String   @id @default(uuid())
-  make          String
-  model         String
-  year          Int
-  pricePerDay   Float
-  category      String
-  availability  Boolean  @default(true)
-  transmission  String   @default("Automatic")
-  fuelType      String   @default("Petrol")
-  seats         Int      @default(5)
-  images        Json     @default("[]") // Array of image URLs (stored as JSON in MySQL)
-  
-  companyId     String?
-  company       Company? @relation(fields: [companyId], references: [id])
+  id           String  @id @default(uuid())
+  make         String
+  model        String
+  year         Int
+  pricePerDay  Float
+  category     String
+  availability Boolean @default(true)
+  transmission String  @default("Automatic")
+  fuelType     String  @default("Petrol")
+  seats        Int     @default(5)
+  images       String  @default("[]") // Stored as JSON string
+
+  companyId String?
+  company   Company? @relation(fields: [companyId], references: [id])
 
   // Detailed Specifications
-  condition     String   @default("Used") // New/Used
-  bodyType      String   @default("Sedan") // SUV, Truck, Coupe, etc.
-  stockNumber   String?  // Inventory tracking
-  vin           String?  // Vehicle Identification Number
-  exteriorColor String   @default("White")
-  interiorColor String   @default("Black")
-  drivetrain    String   @default("FWD") // FWD, RWD, AWD, 4WD
-  horsepower    Int      @default(150)
-  torque        Int      @default(150) // lb-ft
-  fuelCapacity  Float    @default(50.0) // Liters
-  fuelEconomy   String   @default("10 km/l")
-  engine        String   @default("2.0L I4")
-  gvwr          String?  // Gross Vehicle Weight Rating
-  wheelbase     String?  // e.g. "106.3 in"
-  dimensions    String?  // L x W x H
-  tires         String?  // e.g. "225/50R17"
+  condition     String  @default("Used")
+  bodyType      String  @default("Sedan")
+  stockNumber   String?
+  vin           String?
+  exteriorColor String  @default("White")
+  interiorColor String  @default("Black")
+  drivetrain    String  @default("FWD")
+  horsepower    Int     @default(150)
+  torque        Int     @default(150)
+  fuelCapacity  Float   @default(50.0)
+  fuelEconomy   String  @default("10 km/l")
+  engine        String  @default("2.0L I4")
+  gvwr          String?
+  wheelbase     String?
+  dimensions    String?
+  tires         String?
 
   // Location Data for Maps
-  latitude      Float?
-  longitude     Float?
-  address       String?  @default("Nairobi, Kenya")
+  latitude  Float?
+  longitude Float?
+  address   String? @default("Nairobi, Kenya")
 
-  createdAt     DateTime @default(now())
-  updatedAt     DateTime @updatedAt
-  rentals       Rental[]
-  reviews       Review[]
+  // 3D Experience & Audio Fields
+  gltfModelUrl    String?
+  colorOptions    String? @default("[\"#111827\", \"#ef4444\", \"#3b82f6\", \"#10b981\", \"#f59e0b\", \"#ffffff\"]")
+  engineSoundType String? @default("V8_TURBO")
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  rentals   Rental[]
+  reviews   Review[]
 }
 
 model Rental {
-  id        String       @id @default(uuid())
-  userId    String
-  carId     String
-  startDate DateTime
-  endDate   DateTime
-  totalCost Float
-  status             RentalStatus @default(PENDING)
-  paymentStatus      PaymentStatus @default(PENDING) // New field for payment tracking
-  paymentReference   String?      // From M-Pesa (e.g. QWE12345)
+  id                 String   @id @default(uuid())
+  userId             String
+  carId              String
+  startDate          DateTime
+  endDate            DateTime
+  totalCost          Float
+  status             String   @default("PENDING")
+  paymentStatus      String   @default("PENDING")
+  paymentReference   String?
   paymentPhoneNumber String?
-  checkoutRequestId  String?      // To match M-Pesa Callback
-  createdAt          DateTime     @default(now())
-  updatedAt          DateTime     @updatedAt
-  user               User         @relation(fields: [userId], references: [id])
-  car                Car          @relation(fields: [carId], references: [id])
-}
-
-enum PaymentStatus {
-  PENDING
-  COMPLETED
-  FAILED
-  REFUNDED
+  checkoutRequestId  String?
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+  user               User     @relation(fields: [userId], references: [id])
+  car                Car      @relation(fields: [carId], references: [id])
 }
 
 model Review {

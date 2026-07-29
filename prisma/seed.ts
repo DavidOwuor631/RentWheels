@@ -609,7 +609,10 @@ async function main() {
 
     for (const car of cars) {
         const createdCar = await prisma.car.create({
-            data: car,
+            data: {
+                ...car,
+                images: JSON.stringify(car.images),
+            },
         })
         console.log(`Created car: ${createdCar.make} ${createdCar.model}`)
     }
