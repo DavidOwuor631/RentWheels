@@ -23,7 +23,10 @@ export default function AnalyticsChart({ data }: { data: any[] }) {
                         tickFormatter={(value) => `KES ${value}`}
                     />
                     <Tooltip
-                        formatter={(value: number = 0) => [`KES ${value.toLocaleString()}`, "Revenue"]}
+                        formatter={(value) => {
+                            const num = typeof value === "number" ? value : Number(value ?? 0);
+                            return [`KES ${Number.isFinite(num) ? num.toLocaleString() : "0"}`, "Revenue"];
+                        }}
                         contentStyle={{ borderRadius: "8px", border: "none", boxShadow: "0 4px 6px -1px rgb(0 0 0 / 0.1)" }}
                     />
                     <Bar

@@ -14,8 +14,23 @@ export async function POST(req: Request) {
             );
         }
 
+        const normalizedEmail = String(email).trim().toLowerCase();
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizedEmail)) {
+            return NextResponse.json(
+                { message: "Please provide a valid email address" },
+                { status: 400 }
+            );
+        }
+
+        if (typeof password !== "string" || password.length < 8) {
+            return NextResponse.json(
+                { message: "Password must be at least 8 characters long" },
+                { status: 400 }
+            );
+        }
+
         const existingUser = await prisma.user.findUnique({
-            where: { email },
+            where: { email: normalizedEmail },
         });
 
         if (existingUser) {
@@ -30,25 +45,23 @@ export async function POST(req: Request) {
         let role = "USER";
         let companyId = null;
 
-        // If companyName is provided, create company and make user admin
-        if (companyName) {
-            // Check if company exists? For now assume new company
+        // If companyName is provided, create company and make user company admin.
+        // Platform ADMIN accounts must be provisioned securely via DB/seed, never via self-signup.
+        if (companyName && typeof companyName === "string" && companyName.trim()) {
             const company = await prisma.company.create({
                 data: {
-                    name: companyName,
-                    address: "Nairobi, Kenya" // Default for now
+                    name: companyName.trim(),
+                    address: "Nairobi, Kenya"
                 }
             });
             companyId = company.id;
             role = "COMPANY_ADMIN";
-        } else if (name.includes("Admin")) {
-            role = "ADMIN";
         }
 
         const user = await prisma.user.create({
             data: {
-                email,
-                name,
+                email: normalizedEmail,
+                name: String(name).trim(),
                 password: hashedPassword,
                 role: role as any,
                 companyId

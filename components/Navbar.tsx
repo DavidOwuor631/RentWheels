@@ -18,6 +18,7 @@ export function Navbar() {
     const navLinks = [
         { href: "/", label: "Home" },
         { href: "/cars", label: "Browse" },
+        { href: "/assistant", label: "AI Assistant" },
     ];
 
     return (

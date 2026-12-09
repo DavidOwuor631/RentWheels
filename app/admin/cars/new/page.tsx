@@ -8,11 +8,24 @@ import { useState } from "react";
 import Link from "next/link";
 import { ChevronLeft, Loader2 } from "lucide-react";
 import { ImageUploader } from "@/components/admin/ImageUploader";
+import { KENYA_HUBS } from "@/lib/kenya-hubs";
 
 export default function AddCarPage() {
     const router = useRouter();
     const [loading, setLoading] = useState(false);
     const [images, setImages] = useState<string[]>([]);
+    const [address, setAddress] = useState(KENYA_HUBS[0].address);
+    const [latitude, setLatitude] = useState(String(KENYA_HUBS[0].latitude));
+    const [longitude, setLongitude] = useState(String(KENYA_HUBS[0].longitude));
+
+    const handleHubPreset = (hubId: string) => {
+        const hub = KENYA_HUBS.find((h) => h.id === hubId);
+        if (hub) {
+            setAddress(hub.address);
+            setLatitude(String(hub.latitude));
+            setLongitude(String(hub.longitude));
+        }
+    };
 
     async function handleSubmit(formData: FormData) {
         setLoading(true);
@@ -100,6 +113,59 @@ export default function AddCarPage() {
                         <div className="space-y-2">
                             <label className="text-sm font-medium">Exterior Color</label>
                             <Input name="exteriorColor" placeholder="e.g. Pearl White" required />
+                        </div>
+                    </div>
+                </div>
+
+                {/* Location in Kenya */}
+                <div className="space-y-4">
+                    <h3 className="text-lg font-semibold border-b pb-2">Pickup Location (Kenya)</h3>
+                    <div className="space-y-2">
+                        <label className="text-sm font-medium">Quick Select Kenyan Hub</label>
+                        <select
+                            onChange={(e) => handleHubPreset(e.target.value)}
+                            defaultValue={KENYA_HUBS[0].id}
+                            className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
+                        >
+                            {KENYA_HUBS.map((hub) => (
+                                <option key={hub.id} value={hub.id}>
+                                    {hub.name} ({hub.county})
+                                </option>
+                            ))}
+                        </select>
+                    </div>
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <div className="space-y-2 md:col-span-3">
+                            <label className="text-sm font-medium">Address</label>
+                            <Input
+                                name="address"
+                                value={address}
+                                onChange={(e) => setAddress(e.target.value)}
+                                placeholder="e.g. Westlands, Nairobi, Kenya"
+                                required
+                            />
+                        </div>
+                        <div className="space-y-2">
+                            <label className="text-sm font-medium">Latitude</label>
+                            <Input
+                                name="latitude"
+                                type="number"
+                                step="any"
+                                value={latitude}
+                                onChange={(e) => setLatitude(e.target.value)}
+                                required
+                            />
+                        </div>
+                        <div className="space-y-2">
+                            <label className="text-sm font-medium">Longitude</label>
+                            <Input
+                                name="longitude"
+                                type="number"
+                                step="any"
+                                value={longitude}
+                                onChange={(e) => setLongitude(e.target.value)}
+                                required
+                            />
                         </div>
                     </div>
                 </div>

@@ -38,7 +38,9 @@ export default async function AdminLayout({
                             RentWheels <span className="text-primary text-sm px-2 py-0.5 bg-primary/10 rounded-full">Admin</span>
                         </Link>
                         <nav className="hidden md:flex gap-4 text-sm font-medium">
-                            <Link href="/admin" className="hover:text-primary">Dashboard</Link>
+                            <Link href="/admin" className="hover:text-primary">Fleet</Link>
+                            <Link href="/admin/placements" className="hover:text-primary">AI Placement Map</Link>
+                            <Link href="/admin/analytics" className="hover:text-primary">Analytics</Link>
                             <Link href="/admin/cars/new" className="hover:text-primary">Add Vehicle</Link>
                         </nav>
                     </div>

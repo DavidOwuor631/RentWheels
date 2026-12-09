@@ -607,11 +607,33 @@ async function main() {
     }
 ]
 
-    for (const car of cars) {
+    const kenyaLocations = [
+        { address: "Jomo Kenyatta International Airport, Nairobi, Kenya", latitude: -1.3192, longitude: 36.9278 },
+        { address: "Westlands, Nairobi, Kenya", latitude: -1.2673, longitude: 36.8111 },
+        { address: "Nairobi CBD, Kenya", latitude: -1.2864, longitude: 36.8172 },
+        { address: "Karen, Nairobi, Kenya", latitude: -1.3197, longitude: 36.7126 },
+        { address: "Nyali, Mombasa, Kenya", latitude: -4.0435, longitude: 39.6682 },
+        { address: "Diani Beach, Kwale, Kenya", latitude: -4.2798, longitude: 39.5947 },
+        { address: "Kisumu, Kenya", latitude: -0.0917, longitude: 34.768 },
+        { address: "Nakuru, Kenya", latitude: -0.3031, longitude: 36.08 },
+        { address: "Naivasha, Kenya", latitude: -0.7172, longitude: 36.431 },
+        { address: "Eldoret, Kenya", latitude: 0.5143, longitude: 35.2698 },
+        { address: "Nanyuki, Laikipia, Kenya", latitude: 0.0167, longitude: 37.0728 },
+        { address: "Malindi, Kilifi, Kenya", latitude: -3.2192, longitude: 40.1169 },
+    ];
+
+    for (let i = 0; i < cars.length; i++) {
+        const car = cars[i];
+        const loc = kenyaLocations[i % kenyaLocations.length];
         const createdCar = await prisma.car.create({
-            data: car,
+            data: {
+                ...car,
+                address: loc.address,
+                latitude: loc.latitude,
+                longitude: loc.longitude,
+            },
         })
-        console.log(`Created car: ${createdCar.make} ${createdCar.model}`)
+        console.log(`Created car: ${createdCar.make} ${createdCar.model} (${loc.address})`)
     }
 
     console.log('Seeding finished.')

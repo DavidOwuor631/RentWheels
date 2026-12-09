@@ -1,7 +1,7 @@
 import { prisma } from "@/lib/prisma";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
-import { PlusCircle, Trash2, Pencil } from "lucide-react";
+import { PlusCircle, Trash2, Pencil, MapPin } from "lucide-react";
 import { deleteCar } from "@/app/actions/admin";
 
 export default async function AdminDashboard() {
@@ -11,14 +11,22 @@ export default async function AdminDashboard() {
 
     return (
         <div className="space-y-6">
-            <div className="flex justify-between items-center">
+            <div className="flex flex-wrap justify-between items-center gap-3">
                 <h1 className="text-3xl font-bold">Vehicle Management</h1>
-                <Link href="/admin/cars/new">
-                    <Button>
-                        <PlusCircle className="mr-2 h-4 w-4" />
-                        Add New Vehicle
-                    </Button>
-                </Link>
+                <div className="flex items-center gap-3">
+                    <Link href="/admin/placements">
+                        <Button variant="outline">
+                            <MapPin className="mr-2 h-4 w-4" />
+                            AI Placement Map
+                        </Button>
+                    </Link>
+                    <Link href="/admin/cars/new">
+                        <Button>
+                            <PlusCircle className="mr-2 h-4 w-4" />
+                            Add New Vehicle
+                        </Button>
+                    </Link>
+                </div>
             </div>
 
             <div className="bg-card border rounded-lg overflow-hidden shadow-sm">

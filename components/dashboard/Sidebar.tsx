@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
-import { LayoutDashboard, Car, History, LogOut, Settings } from "lucide-react";
+import { LayoutDashboard, Car, Sparkles, LogOut } from "lucide-react";
 import { signOut } from "next-auth/react";
 
 const sidebarItems = [
@@ -16,6 +16,11 @@ const sidebarItems = [
         title: "Browse Cars",
         href: "/dashboard/browse",
         icon: Car,
+    },
+    {
+        title: "AI Car Assistant",
+        href: "/assistant",
+        icon: Sparkles,
     },
     // We could add more like "My Rentals" as a dedicated page if history gets long
 ];
