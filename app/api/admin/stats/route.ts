@@ -3,41 +3,70 @@ import { getServerSession } from "next-auth";
 import { prisma } from "@/lib/prisma";
 import { authOptions } from "@/lib/auth";
 
-export async function GET(req: Request) {
+export async function GET() {
     const session = await getServerSession(authOptions);
 
-    // In production, check for ADMIN role
-    if (!session) { // || (session.user as any).role !== "ADMIN"
+    if (!session || !session.user) {
         return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
+    if ((session.user as any).role !== "ADMIN") {
+        return NextResponse.json({ error: "Forbidden. Admin access required." }, { status: 403 });
+    }
+
     try {
-        const totalCars = await prisma.car.count();
-        const rentals = await prisma.rental.findMany({
-            include: { car: true, user: true },
-            orderBy: { createdAt: 'desc' },
-            take: 10
-        });
+        const [totalCars, rentals, revenueAgg] = await Promise.all([
+            prisma.car.count(),
+            prisma.rental.findMany({
+                include: {
+                    car: {
+                        select: {
+                            id: true,
+                            make: true,
+                            model: true,
+                            year: true,
+                            category: true,
+                            pricePerDay: true,
+                        },
+                    },
+                    user: {
+                        select: {
+                            id: true,
+                            name: true,
+                            email: true,
+                        },
+                    },
+                },
+                orderBy: { createdAt: "desc" },
+                take: 10,
+            }),
+            prisma.rental.aggregate({
+                _sum: { totalCost: true },
+                where: { status: { in: ["APPROVED", "COMPLETED"] } },
+            }),
+        ]);
 
-        const totalRevenue = rentals.reduce((acc, curr) => acc + curr.totalCost, 0);
+        const totalRevenue = revenueAgg._sum.totalCost ?? 0;
 
-        // Mock data for charts if DB is emptyish
-        const chartData = [
-            { name: 'Jan', revenue: 4000 },
-            { name: 'Feb', revenue: 3000 },
-            { name: 'Mar', revenue: 2000 },
-            { name: 'Apr', revenue: 2780 },
-            { name: 'May', revenue: 1890 },
-            { name: 'Jun', revenue: 2390 },
-        ];
+        // Compute monthly revenue from recent rentals
+        const monthlyMap: Record<string, number> = {};
+        for (const rental of rentals) {
+            const label = rental.createdAt.toLocaleString("en-US", { month: "short" });
+            monthlyMap[label] = (monthlyMap[label] || 0) + rental.totalCost;
+        }
+        const chartData = Object.entries(monthlyMap).map(([name, revenue]) => ({
+            name,
+            revenue,
+        }));
 
         return NextResponse.json({
             totalCars,
             totalRevenue,
             recentRentals: rentals,
-            chartData
+            chartData,
         });
     } catch (error) {
+        console.error("Failed to fetch admin stats:", error);
         return NextResponse.json({ error: "Failed to fetch stats" }, { status: 500 });
     }
 }

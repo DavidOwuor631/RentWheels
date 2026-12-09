@@ -5,7 +5,8 @@ import { prisma } from "@/lib/prisma";
 import { redirect } from "next/navigation";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Car, AlertCircle } from "lucide-react";
+import { Car, AlertCircle, MapPin } from "lucide-react";
+import Link from "next/link";
 
 export default async function CompanyDashboardPage() {
     const session = await getServerSession(authOptions);
@@ -36,12 +37,20 @@ export default async function CompanyDashboardPage() {
 
     return (
         <div className="container mx-auto px-4 py-8 space-y-8">
-            <div className="flex justify-between items-center bg-muted/30 p-8 rounded-xl border border-border">
+            <div className="flex flex-wrap justify-between items-center gap-4 bg-muted/30 p-8 rounded-xl border border-border">
                 <div>
                     <h1 className="text-3xl font-bold mb-2">{company.name} Dashboard</h1>
                     <p className="text-muted-foreground">Manage your fleet and bookings</p>
                 </div>
-                <Button>Add New Car</Button>
+                <div className="flex items-center gap-3">
+                    <Link href="/company/placements">
+                        <Button variant="outline">
+                            <MapPin className="w-4 h-4 mr-2" />
+                            AI Placement Map
+                        </Button>
+                    </Link>
+                    <Button>Add New Car</Button>
+                </div>
             </div>
 
             <div className="grid md:grid-cols-3 gap-6">

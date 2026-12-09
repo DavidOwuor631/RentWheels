@@ -3,6 +3,7 @@ import "./globals.css";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
 import { Providers } from "@/components/Providers";
+import { CarChatWidget } from "@/components/ai/CarChatWidget";
 
 export const metadata: Metadata = {
   title: "RentWheels",
@@ -23,6 +24,7 @@ export default function RootLayout({
             {children}
           </main>
           <Footer />
+          <CarChatWidget />
         </Providers>
       </body>
     </html>

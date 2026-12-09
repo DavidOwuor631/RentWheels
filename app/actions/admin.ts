@@ -46,6 +46,13 @@ export async function createCar(formData: FormData) {
         const seats = parseInt(formData.get("seats") as string);
         const exteriorColor = formData.get("exteriorColor") as string;
 
+        // Location in Kenya
+        const address = ((formData.get("address") as string) || "Nairobi, Kenya").trim();
+        const rawLat = formData.get("latitude") as string | null;
+        const rawLng = formData.get("longitude") as string | null;
+        const latitude = rawLat && rawLat.trim() !== "" ? parseFloat(rawLat) : -1.2864;
+        const longitude = rawLng && rawLng.trim() !== "" ? parseFloat(rawLng) : 36.8172;
+
         // Images (Comma separated URLs)
         const imageUrlsString = formData.get("images") as string;
         const images = imageUrlsString
@@ -68,6 +75,9 @@ export async function createCar(formData: FormData) {
                 fuelType,
                 seats,
                 exteriorColor,
+                address,
+                latitude: Number.isFinite(latitude) ? latitude : -1.2864,
+                longitude: Number.isFinite(longitude) ? longitude : 36.8172,
                 images: images as Prisma.InputJsonValue,
                 availability: true,
                 // Defaults for detailed specs to simplify form for now
@@ -81,6 +91,7 @@ export async function createCar(formData: FormData) {
         });
 
         revalidatePath("/admin");
+        revalidatePath("/admin/placements");
         revalidatePath("/cars");
         return { success: true };
     } catch (error) {
@@ -105,6 +116,11 @@ export async function updateCar(carId: string, formData: FormData) {
         const seats = parseInt(formData.get("seats") as string);
         const exteriorColor = formData.get("exteriorColor") as string;
 
+        // Location in Kenya
+        const address = formData.get("address") as string | null;
+        const rawLat = formData.get("latitude") as string | null;
+        const rawLng = formData.get("longitude") as string | null;
+
         // Images logic
         const imageUrlsString = formData.get("images") as string;
         let images: string[] | undefined = undefined;
@@ -125,6 +141,16 @@ export async function updateCar(carId: string, formData: FormData) {
             exteriorColor,
         };
 
+        if (address && address.trim().length > 0) {
+            dataToUpdate.address = address.trim();
+        }
+        if (rawLat && rawLat.trim() !== "" && Number.isFinite(parseFloat(rawLat))) {
+            dataToUpdate.latitude = parseFloat(rawLat);
+        }
+        if (rawLng && rawLng.trim() !== "" && Number.isFinite(parseFloat(rawLng))) {
+            dataToUpdate.longitude = parseFloat(rawLng);
+        }
+
         if (images) {
             dataToUpdate.images = images;
         }
@@ -135,6 +161,7 @@ export async function updateCar(carId: string, formData: FormData) {
         });
 
         revalidatePath("/admin");
+        revalidatePath("/admin/placements");
         revalidatePath("/cars");
         revalidatePath(`/cars/${carId}`);
         return { success: true };

@@ -38,10 +38,10 @@ export async function POST(req: Request) {
         }
 
         return NextResponse.json({ urls });
-    } catch (error: any) {
+    } catch (error: unknown) {
         console.error("Upload error details:", error);
         return NextResponse.json(
-            { error: error.message || "An unexpected error occurred during file upload." },
+            { error: "An unexpected error occurred during file upload." },
             { status: 500 }
         );
     }
